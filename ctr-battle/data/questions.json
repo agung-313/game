@@ -1,0 +1,67 @@
+[
+ {
+  "id": "nmxv7ox2x",
+  "topic": "Umum",
+  "q": "Ibu Kota Indonesia",
+  "options": [
+   "Jakarta",
+   "Semarang",
+   "Bandung",
+   "Jogjakarta"
+  ],
+  "answer": 0,
+  "rooms": []
+ },
+ {
+  "id": "nmxv7pgbt",
+  "topic": "Umum",
+  "q": "Presiden Pertama Indonesia",
+  "options": [
+   "Soekarno",
+   "Seoharto",
+   "Gus Dur",
+   "SBY"
+  ],
+  "answer": 0,
+  "rooms": []
+ },
+ {
+  "id": "nmxv7q1mh",
+  "topic": "Umum",
+  "q": "Klub bola dengan perolehan trophy paling lengkap di Eropa",
+  "options": [
+   "Chelsea",
+   "Mu",
+   "City",
+   "Arsenal"
+  ],
+  "answer": 0,
+  "rooms": []
+ },
+ {
+  "id": "nmxv7r4x5",
+  "topic": "Umum",
+  "q": "Wisata di temanggung",
+  "options": [
+   "Posong",
+   "Parangtritis",
+   "Borobudur",
+   "Prambanan"
+  ],
+  "answer": 0,
+  "rooms": []
+ },
+ {
+  "id": "nmxv7s23t",
+  "topic": "Umum",
+  "q": "Yang bukan khas nya Temanggung",
+  "options": [
+   "Pantai",
+   "Gunung",
+   "Lintingan",
+   "Kopi"
+  ],
+  "answer": 0,
+  "rooms": []
+ }
+]

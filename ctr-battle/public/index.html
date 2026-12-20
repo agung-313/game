@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14182b">
+<title>Kart Battle Arena</title>
+<style>
+  :root{
+    --red:#ff3b4a; --blue:#3b82ff; --green:#39e07a; --yellow:#ffd23f;
+    --ink:#14182b; --panel:rgba(20,24,43,.88); --panel2:rgba(36,42,72,.9); --line:rgba(255,255,255,.14);
+    --font:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#8fd8ff;font-family:var(--font);color:#fff;
+    -webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .hidden{display:none!important}
+  button{font-family:inherit;cursor:pointer}
+  input{font-family:inherit}
+
+  /* ---------- layar menu / lobi ---------- */
+  .screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(12px + var(--safe-t)) 12px calc(12px + var(--safe-b));
+    overflow:auto;background:linear-gradient(180deg,rgba(10,14,34,.35),rgba(10,14,34,.7))}
+  .card{width:min(560px,100%);background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:20px 20px 18px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(6px);margin:auto}
+  h1{margin:0 0 2px;font-size:clamp(26px,6vw,40px);letter-spacing:1px;text-align:center;line-height:1.05;
+    text-shadow:0 3px 0 #ff3b4a,0 6px 0 rgba(0,0,0,.35)}
+  h1 span{color:var(--yellow)}
+  .sub{text-align:center;color:#b9c0e6;margin:6px 0 14px;font-size:14px}
+  label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#aab3e0;margin:12px 0 6px}
+  .inp{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:#0e1226;color:#fff;font-size:18px;font-weight:700;outline:none}
+  .inp:focus{border-color:var(--yellow)}
+  .inp.code{text-transform:uppercase;letter-spacing:6px;text-align:center;font-size:22px}
+  .animals{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  @media(min-width:380px){.animals{grid-template-columns:repeat(4,1fr)}}
+  .an{position:relative;border:3px solid transparent;border-radius:16px;background:#0e1226;padding:4px 2px 6px;text-align:center;color:#fff;font-size:12px;font-weight:700}
+  .an img,.an .ph{width:100%;aspect-ratio:1;object-fit:contain;display:block;pointer-events:none}
+  .an .ph{display:flex;align-items:center;justify-content:center;font-size:30px}
+  .an.sel{border-color:var(--yellow);background:#262b52;transform:translateY(-2px)}
+  .row{display:flex;gap:10px;margin-top:14px}
+  .row>*{flex:1}
+  .btn{border:0;border-radius:14px;padding:14px 12px;font-size:17px;font-weight:800;color:#fff;background:#3a4278;box-shadow:0 5px 0 rgba(0,0,0,.35);
+    transition:transform .05s}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .btn.go{background:linear-gradient(180deg,#39e07a,#17b45a);color:#06281a}
+  .btn.hot{background:linear-gradient(180deg,#ff6a3d,#e8321f)}
+  .btn.warn{background:linear-gradient(180deg,#ffd23f,#f2a900);color:#3a2a00}
+  .btn.ghost{background:transparent;border:2px solid var(--line);box-shadow:none}
+  .btn:disabled{opacity:.45;filter:grayscale(.6);box-shadow:none;transform:none;cursor:not-allowed}
+  .or{display:flex;align-items:center;gap:10px;margin:14px 0 2px;color:#8f99cc;font-size:12px;letter-spacing:1px}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+  details{margin-top:12px;background:#0e1226;border-radius:12px;padding:8px 12px;font-size:13px;color:#cfd5f5;line-height:1.5}
+  summary{cursor:pointer;font-weight:700}
+  details ul{margin:8px 0 4px;padding-left:18px}
+  .foot{text-align:center;margin-top:10px;font-size:12px}
+  .foot a{color:#8f99cc}
+  .msg{min-height:20px;margin-top:10px;text-align:center;color:#ffb3b9;font-size:14px;font-weight:700}
+
+  /* lobi */
+  .codebox{text-align:center;background:#0e1226;border-radius:16px;padding:10px;border:2px dashed var(--yellow)}
+  .codebox small{display:block;color:#aab3e0;letter-spacing:1px;font-size:11px;text-transform:uppercase}
+  .codebox b{display:block;font-size:clamp(34px,10vw,52px);letter-spacing:8px;color:var(--yellow);margin-top:2px}
+  .plist{display:grid;gap:8px;margin-top:12px}
+  .pl{display:flex;align-items:center;gap:10px;background:#0e1226;border-radius:14px;padding:6px 12px 6px 6px}
+  .pl img,.pl .ph{width:48px;height:48px;border-radius:10px;background:#1c2145;object-fit:contain;display:flex;align-items:center;justify-content:center;font-size:24px}
+  .pl b{flex:1;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pl em{font-style:normal;font-size:12px;color:var(--yellow)}
+  .pl.off{opacity:.5}
+  .note{font-size:13px;color:#b9c0e6;text-align:center;margin-top:10px;line-height:1.45}
+
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;inset:0;pointer-events:none}
+  #hud>*{pointer-events:none}
+  #score{position:absolute;top:calc(8px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;
+    background:var(--panel);border-radius:999px;padding:5px 14px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+  #score .t{display:flex;align-items:center;gap:6px;font-size:16px}
+  #score .dot{width:14px;height:14px;border-radius:50%}
+  #score .vs{color:#8f99cc;font-size:12px}
+  #me{position:absolute;top:calc(8px + var(--safe-t));left:calc(8px + var(--safe-l));background:var(--panel);border-radius:16px;padding:8px 12px;border:2px solid var(--line);min-width:150px}
+  #me .hearts{display:flex;gap:4px;font-size:22px;line-height:1}
+  #me .h{color:#ff3d5a;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+  #me .h.x{color:#3a3f5c}
+  #me .ammo{display:flex;gap:4px;margin-top:6px;align-items:center}
+  #me .ammo i{width:13px;height:22px;border-radius:6px 6px 3px 3px;background:#ffd23f;border:2px solid #7a5d00;display:block;position:relative}
+  #me .ammo i.x{background:#2a2f4d;border-color:#3a3f5c}
+  #me .ammo span{margin-left:6px;font-size:13px;color:#cfd5f5;font-weight:700}
+  #feed{position:absolute;top:calc(100px + var(--safe-t));left:calc(8px + var(--safe-l));display:flex;flex-direction:column;gap:4px;max-width:46vw}
+  #feed div{background:rgba(20,24,43,.78);border-radius:10px;padding:4px 9px;font-size:13px;font-weight:700;animation:fi .25s}
+  @keyframes fi{from{opacity:0;transform:translateX(-12px)}}
+  #mapwrap{position:absolute;top:calc(8px + var(--safe-t));right:calc(8px + var(--safe-r));background:var(--panel);border-radius:14px;padding:4px;border:2px solid var(--line)}
+  #mini{display:block;width:104px;height:138px;border-radius:10px}
+  @media(min-width:760px){#mini{width:150px;height:200px}}
+  #snd{position:absolute;right:calc(8px + var(--safe-r));top:calc(158px + var(--safe-t));pointer-events:auto;display:flex;flex-direction:column;gap:6px}
+  @media(min-width:760px){#snd{top:calc(222px + var(--safe-t))}}
+  #snd button,#quitbtn{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:#fff;font-size:18px}
+  #quitbtn{position:absolute;left:calc(8px + var(--safe-l));bottom:calc(8px + var(--safe-b));pointer-events:auto;width:auto;padding:0 12px;font-size:13px;font-weight:700}
+  #prompt{position:absolute;left:50%;bottom:calc(18px + var(--safe-b));transform:translateX(-50%);background:var(--panel);border:2px solid var(--green);border-radius:16px;padding:10px 18px;
+    font-weight:800;font-size:16px;text-align:center;max-width:88vw}
+  #prompt.bad{border-color:#ff8a3d}
+  #prompt kbd{background:#fff;color:#14182b;border-radius:6px;padding:1px 8px;margin-right:6px}
+  /* tombol & joystick sentuh: transparan, posisi diatur lewat JS (bisa dipindah) */
+  #entbtn,#firebtn,#joy{position:absolute;transform:translate(-50%,-50%);border-radius:50%;touch-action:none;color:#fff;font-weight:900}
+  #entbtn,#firebtn{pointer-events:auto;border:3px solid rgba(255,255,255,.65);box-shadow:none;opacity:.5;backdrop-filter:blur(1px)}
+  #entbtn{width:84px;height:84px;font-size:14px;background:rgba(40,200,110,.35)}
+  #firebtn{width:104px;height:104px;font-size:17px;background:rgba(240,60,40,.38)}
+  #entbtn.ready{opacity:.9;background:rgba(40,220,120,.6);animation:glow 1s infinite}
+  #firebtn:active{opacity:.95;background:rgba(255,80,50,.6)}
+  @keyframes glow{50%{box-shadow:0 0 0 10px rgba(80,255,160,.25)}}
+  #joy{width:128px;height:128px;border:3px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);pointer-events:none}
+  #joy i{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.45);display:block}
+  body.editing #joy,body.editing #entbtn,body.editing #firebtn{pointer-events:auto;opacity:.85;outline:3px dashed #ffd23f;outline-offset:4px;cursor:move}
+  #layhint{position:absolute;left:50%;top:calc(14px + var(--safe-t));transform:translateX(-50%);background:var(--panel);border:2px solid #ffd23f;border-radius:14px;padding:10px 14px;
+    font-weight:800;font-size:14px;text-align:center;pointer-events:auto;max-width:80vw}
+  #layhint button{margin:6px 4px 0;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:#1f6feb;color:#fff;font-weight:800}
+  #layhint button#lay-reset{background:#555}
+    #banner{position:absolute;left:50%;top:26%;transform:translateX(-50%);text-align:center;font-weight:900;font-size:clamp(24px,6vw,44px);text-shadow:0 4px 0 rgba(0,0,0,.5);width:92vw;line-height:1.15}
+  #banner small{display:block;font-size:clamp(14px,3vw,19px);margin-top:8px;font-weight:700;color:#e7ebff}
+  #spec{position:absolute;left:50%;bottom:calc(18px + var(--safe-b));transform:translateX(-50%);background:var(--panel);padding:10px 18px;border-radius:14px;font-weight:800;text-align:center;font-size:15px}
+  #warn{position:absolute;inset:0;box-shadow:inset 0 0 120px 30px rgba(255,30,50,.85);animation:blink .35s infinite alternate;display:flex;align-items:flex-start;justify-content:center}
+  @keyframes blink{from{opacity:.25}to{opacity:1}}
+  #warntxt small{display:block;font-size:.62em;margin-top:2px;color:#fff3b0}
+  #firebtn{position:absolute;right:calc(22px + var(--safe-r));bottom:calc(26px + var(--safe-b));pointer-events:auto;width:112px;height:112px;border-radius:50%;
+    border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#ff9a7d,#e8321f);color:#fff;font-weight:900;font-size:18px;box-shadow:0 8px 0 rgba(0,0,0,.35);touch-action:none}
+  #firebtn:active{transform:translateY(3px);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  #warntxt{margin-top:calc(70px + var(--safe-t));background:#ff1f3a;color:#fff;font-weight:900;font-size:clamp(18px,4.5vw,30px);padding:8px 22px;border-radius:14px;border:3px solid #fff;animation:none}
+  #warnarrow{position:absolute;left:50%;top:50%;width:0;height:0}
+  #warnarrow i{position:absolute;left:-18px;top:-18px;width:36px;height:36px;display:block;border-radius:50%;background:#ff1f3a;border:3px solid #fff;
+    transform-origin:18px 18px;color:#fff;font-style:normal;font-weight:900;text-align:center;line-height:30px}
+  #flash{position:absolute;inset:0;background:rgba(255,0,0,.45);opacity:0;transition:opacity .35s}
+  #flash.on{opacity:1;transition:none}
+  #touchhint{position:absolute;bottom:calc(8px + var(--safe-b));left:0;right:0;display:flex;justify-content:space-between;padding:0 calc(28px + var(--safe-r)) 0 calc(28px + var(--safe-l));
+    color:rgba(255,255,255,.75);font-weight:800;font-size:13px;text-shadow:0 2px 0 rgba(0,0,0,.6);transition:opacity 1s}
+  #sticks{position:fixed;inset:0;pointer-events:none}
+  #touch{position:fixed;inset:0;touch-action:none}
+
+  /* ---------- kuis ---------- */
+  #quiz{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(10px + var(--safe-t)) 10px calc(10px + var(--safe-b));background:rgba(8,10,24,.78);overflow:auto;z-index:20}
+  #quiz .card{width:min(680px,100%)}
+  .qmeta{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:#aab3e0;letter-spacing:.5px;text-transform:uppercase}
+  .qmeta b{background:#0e1226;padding:3px 10px;border-radius:999px;color:var(--yellow)}
+  #qtext{font-size:clamp(18px,3.6vw,24px);font-weight:800;margin:12px 0 14px;line-height:1.35;white-space:pre-wrap}
+  #qopts{display:grid;gap:9px}
+  .qo{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);color:#fff;font-size:clamp(15px,3vw,18px);font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+  .qo b{flex:0 0 30px;height:30px;border-radius:9px;background:var(--yellow);color:#3a2a00;display:flex;align-items:center;justify-content:center}
+  .qo:active{transform:translateY(2px)}
+  .qo.ok{background:#17b45a;border-color:#fff}
+  .qo.no{background:#c0283a}
+  #qbar{height:10px;border-radius:999px;background:#0e1226;margin-top:14px;overflow:hidden}
+  #qbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#39e07a,#ffd23f,#ff3b4a);transform-origin:left}
+  #qres{margin-top:12px;text-align:center;font-weight:900;font-size:18px;min-height:24px}
+
+  /* ---------- hasil akhir ---------- */
+  #end{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(8,10,24,.8);z-index:30;overflow:auto}
+  #endtitle{font-size:clamp(28px,7vw,46px);font-weight:900;text-align:center;line-height:1.05;margin-bottom:4px;text-shadow:0 4px 0 rgba(0,0,0,.4)}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  th{font-size:11px;color:#aab3e0;text-transform:uppercase;letter-spacing:.6px;text-align:center;padding:4px}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:7px 4px;border-top:1px solid var(--line);text-align:center;font-weight:700}
+  td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+
+  #toast{position:fixed;left:50%;top:calc(70px + var(--safe-t));transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:92vw}
+  #toast div{background:rgba(20,24,43,.95);border:2px solid var(--yellow);padding:9px 16px;border-radius:14px;font-weight:800;font-size:15px;text-align:center;animation:fi .2s}
+  #conn{position:fixed;inset:0;z-index:60;background:rgba(8,10,24,.8);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;text-align:center;padding:20px}
+  #boot{position:fixed;inset:0;z-index:100;background:#14182b;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:20px;padding:24px;line-height:1.5}
+  #rot{position:fixed;left:50%;top:calc(46px + var(--safe-t));transform:translateX(-50%);z-index:5;background:rgba(20,24,43,.9);padding:6px 12px;border-radius:10px;font-size:12px;font-weight:700;pointer-events:none}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="touch" class="hidden"></div>
+
+<!-- ===== MENU ===== -->
+<section id="menu" class="screen hidden">
+  <div class="card">
+    <h1>KART <span>BATTLE</span> ARENA</h1>
+    <div class="sub">Kejar-kejaran &amp; tembak bola meriam! 2 tim, maksimal 6 pemain.</div>
+    <label class="f" for="name">Nama pemain</label>
+    <input id="name" class="inp" maxlength="14" placeholder="Tulis namamu" autocomplete="off">
+    <label class="f">Pilih karakter</label>
+    <div id="animals" class="animals"></div>
+    <div class="row"><button id="btn-create" class="btn go">Buat Room Baru</button></div>
+    <div class="or">ATAU MASUK DENGAN KODE</div>
+    <div class="row">
+      <input id="code" class="inp code" maxlength="6" placeholder="KODE" autocomplete="off" autocapitalize="characters">
+      <button id="btn-join" class="btn warn">Gabung</button>
+    </div>
+    <div id="menumsg" class="msg"></div>
+    <details>
+      <summary>Cara bermain</summary>
+      <ul>
+        <li><b>Setir (PC):</b> W / S = gas / rem-mundur, A / D = belok (panah juga bisa). Kamera selalu lurus di belakang kendaraan; <b>scroll mouse</b> = zoom in / out.</li>
+        <li><b>HP:</b> joystick transparan di kiri = gas &amp; belok, geser layar = putar kamera, cubit dua jari = zoom. Tombol ✥ untuk memindahkan joystick &amp; tombol.</li>
+        <li><b>Tembak:</b> klik kanan / Spasi (HP: tombol TEMBAK). Bola meriam keluar dari moncong dan menggelinding <b>lurus searah hadap kendaraanmu</b> — arahkan kendaraanmu ke lawan! Bola tidak mengejar, jadi lawan bisa menghindar dengan berbelok. Kamu akan diberi peringatan jika ada bola menuju ke arahmu.</li>
+        <li><b>Peluru:</b> masuk ke pintu yang menyala hijau (klik kiri / <b>Enter</b> / <b>E</b>, atau tombol MASUK di HP), jawab soal. Benar = 3 peluru (maks 6). Salah = 0 peluru dan kamu harus masuk ke ruangan lain.</li>
+        <li>Saat menjawab soal, kamu tidak bisa ditembak. Tiap pintu istirahat 2 menit setelah dimasuki.</li>
+        <li>Kena 3 bola meriam = kalah. Tim yang semua anggotanya kalah, dinyatakan kalah.</li>
+      </ul>
+    </details>
+    <div class="foot"><a href="/admin">Halaman admin (atur soal)</a></div>
+  </div>
+</section>
+
+<!-- ===== LOBI ===== -->
+<section id="lobby" class="screen hidden">
+  <div class="card">
+    <h1>RUANG TUNGGU</h1>
+    <div class="sub">Bagikan kode ini ke temanmu</div>
+    <div class="codebox"><small>Kode Room (keypass)</small><b id="lcode">------</b></div>
+    <div class="row">
+      <button id="btn-copycode" class="btn ghost">Salin kode</button>
+      <button id="btn-copylink" class="btn ghost">Salin tautan</button>
+    </div>
+    <div id="plist" class="plist"></div>
+    <div id="lnote" class="note"></div>
+    <div class="row">
+      <button id="btn-leave" class="btn hot">Keluar</button>
+      <button id="btn-start" class="btn go">Mulai Permainan</button>
+    </div>
+    <div id="lmsg" class="msg"></div>
+  </div>
+</section>
+
+<!-- ===== HUD ===== -->
+<div id="hud" class="hidden">
+  <div id="flash"></div>
+  <div id="score"><div class="t"><span class="dot" style="background:var(--red)"></span><span id="sc-red">0</span></div><span class="vs">hidup</span><div class="t"><span id="sc-blue">0</span><span class="dot" style="background:var(--blue)"></span></div></div>
+  <div id="me"><div class="hearts" id="hearts"></div><div class="ammo" id="ammo"></div></div>
+  <div id="feed"></div>
+  <div id="mapwrap"><canvas id="mini" width="300" height="400"></canvas></div>
+  <div id="snd"><button id="btn-snd" title="Suara">🔊</button><button id="btn-mus" title="Musik">🎵</button><button id="btn-lay" class="hidden" title="Atur posisi joystick & tombol">✥</button></div>
+  <button id="quitbtn">Keluar</button>
+  <div id="banner" class="hidden"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="joy" class="hidden"><i></i></div>
+  <button id="entbtn" class="hidden">MASUK</button>
+  <button id="firebtn" class="hidden">TEMBAK</button>
+  <div id="spec" class="hidden"></div>
+  <div id="warn" class="hidden"><div id="warntxt">AWAS! BOLA MERIAM</div><div id="warnarrow"><i>➤</i></div></div>
+  <div id="touchhint" class="hidden"><span>JOYSTICK: GAS &amp; BELOK · GESER LAYAR: PUTAR KAMERA · CUBIT: ZOOM</span><span>✥ = pindahkan tombol</span></div>
+  <div id="layhint" class="hidden">Seret joystick &amp; tombol ke posisi yang nyaman<br><button id="lay-done">Selesai</button><button id="lay-reset">Reset</button></div>
+  <div id="rot" class="hidden">Putar HP ke mode landscape agar lebih nyaman</div>
+</div>
+<div id="sticks"></div>
+
+<!-- ===== KUIS ===== -->
+<div id="quiz" class="hidden">
+  <div class="card">
+    <div class="qmeta"><span id="qroom">Ruangan</span><b id="qtopic">Umum</b></div>
+    <div id="qtext"></div>
+    <div id="qopts"></div>
+    <div id="qbar"><i></i></div>
+    <div id="qres"></div>
+  </div>
+</div>
+
+<!-- ===== HASIL ===== -->
+<div id="end" class="hidden">
+  <div class="card">
+    <div id="endtitle"></div>
+    <div class="sub" id="endsub"></div>
+    <table><thead><tr><th>Pemain</th><th>Kalahkan</th><th>Benar</th><th>Salah</th></tr></thead><tbody id="endbody"></tbody></table>
+    <div class="row"><button id="btn-endleave" class="btn hot">Keluar</button><button id="btn-endlobby" class="btn go">Kembali ke Lobi</button></div>
+    <div class="note" id="endnote"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="conn" class="hidden">Koneksi terputus...<br>Mencoba masuk kembali ke permainan</div>
+<div id="boot">Memuat game...</div>
+<script>
+  // jika game gagal dimuat (misalnya internet bermasalah), tampilkan pesan
+  setTimeout(function () {
+    var b = document.getElementById('boot');
+    if (b && !b.hasAttribute('data-ok')) b.innerHTML = 'Game belum bisa dimuat.<br><small style="font-weight:600;color:#aab3e0">Pastikan internet aktif (game memuat library 3D dari jsDelivr), lalu muat ulang halaman.</small>';
+  }, 9000);
+</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

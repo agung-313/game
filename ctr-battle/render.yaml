@@ -1,0 +1,12 @@
+# Dipakai Render.com untuk membuat server game otomatis (gratis).
+services:
+  - type: web
+    name: atv-battle-arena
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false        # diisi sendiri di Render (password halaman admin)

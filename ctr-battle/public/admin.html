@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin - ATV Battle Arena</title>
+<style>
+  :root{--ink:#14182b;--panel:#1d2342;--panel2:#262d55;--line:rgba(255,255,255,.14);--yellow:#ffd23f;--green:#39e07a;--red:#ff5a6a;--font:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:#0e1226;color:#fff;font-family:var(--font);line-height:1.4}
+  header{position:sticky;top:0;z-index:10;background:#14182b;border-bottom:2px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;flex:1;min-width:180px}
+  header a{color:#9fb0ff;font-size:13px}
+  main{max-width:900px;margin:0 auto;padding:14px}
+  .btn{border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:14px;color:#fff;background:#3a4278;cursor:pointer;font-family:inherit}
+  .btn.go{background:#17b45a}.btn.warn{background:#e8a400;color:#2b1f00}.btn.red{background:#c0283a}.btn.ghost{background:transparent;border:2px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .inp,textarea,select{width:100%;padding:9px 11px;border-radius:10px;border:2px solid var(--line);background:#0e1226;color:#fff;font-size:15px;font-family:inherit}
+  textarea{resize:vertical;min-height:64px}
+  .inp:focus,textarea:focus{outline:none;border-color:var(--yellow)}
+  #login{max-width:380px;margin:12vh auto;background:var(--panel);padding:22px;border-radius:18px;border:2px solid var(--line)}
+  #login h2{margin-top:0}
+  .msg{min-height:20px;margin-top:8px;font-weight:700;font-size:14px}
+  .warnbox{background:#5a3a00;border:2px solid var(--yellow);padding:10px 12px;border-radius:12px;margin-bottom:12px;font-size:14px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+  .tools select{width:auto}
+  .stat{font-size:13px;color:#aab3e0}
+  .q{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+  .q.dirty{border-color:var(--yellow)}
+  .qh{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .qh b{background:#0e1226;border-radius:8px;padding:3px 9px;font-size:13px}
+  .qh input{flex:1}
+  .opts{display:grid;gap:7px;margin:8px 0}
+  .opt{display:flex;gap:8px;align-items:center}
+  .opt input[type=radio]{width:20px;height:20px;accent-color:#39e07a;flex:none}
+  .opt span{width:22px;font-weight:800;color:var(--yellow);flex:none}
+  .rooms{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:13px}
+  .chip{background:#0e1226;border:2px solid var(--line);border-radius:999px;padding:2px 9px;font-weight:700}
+  .chip.all{border-color:var(--green);color:var(--green)}
+  .right{margin-left:auto}
+  /* pemilih ruangan */
+  #picker{position:fixed;inset:0;background:rgba(5,7,18,.85);z-index:50;display:flex;align-items:center;justify-content:center;padding:10px}
+  #picker .box{background:var(--panel);border-radius:18px;border:2px solid var(--line);padding:14px;width:min(560px,100%);max-height:96vh;overflow:auto}
+  #pcanvas{width:100%;height:auto;max-height:68vh;border-radius:12px;background:#2f8fd8;display:block;touch-action:manipulation;cursor:pointer}
+  .hide{display:none!important}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+</style>
+</head>
+<body>
+<div id="login">
+  <h2>Admin Soal</h2>
+  <p style="color:#aab3e0;font-size:14px;margin-top:-6px">Masukkan password admin untuk mengatur soal kuis.</p>
+  <input id="pw" class="inp" type="password" placeholder="Password admin" autocomplete="current-password">
+  <div class="row"><button id="btn-login" class="btn go" style="flex:1">Masuk</button></div>
+  <div id="lmsg" class="msg" style="color:#ff9aa5"></div>
+  <p style="font-size:12px;color:#8f99cc"><a href="/" style="color:#9fb0ff">&larr; Kembali ke game</a></p>
+</div>
+
+<div id="app" class="hide">
+  <header>
+    <h1>Admin Soal &middot; ATV Battle Arena</h1>
+    <a href="/">Ke game</a>
+    <button id="btn-save" class="btn go">Simpan semua</button>
+  </header>
+  <main>
+    <div id="defpw" class="warnbox hide"><b>Password admin masih bawaan (admin123).</b> Ganti dengan mengisi pengaturan <code>ADMIN_PASSWORD</code> di tempat kamu menjalankan server (lihat PANDUAN).</div>
+    <div class="warnbox" style="background:#16335a;border-color:#3b82ff">Perubahan baru berlaku setelah menekan <b>Simpan semua</b>. Simpan juga cadangan (tombol <b>Unduh cadangan</b>) karena hosting gratis bisa menghapus file saat server dimulai ulang.</div>
+    <div class="tools">
+      <button id="btn-add" class="btn warn">+ Tambah soal</button>
+      <select id="filter"><option value="">Semua topik</option></select>
+      <button id="btn-export" class="btn ghost">Unduh cadangan</button>
+      <button id="btn-import" class="btn ghost">Pulihkan dari file</button>
+      <input id="file" type="file" accept="application/json,.json" class="hide">
+      <span id="stat" class="stat"></span>
+    </div>
+    <div id="list"></div>
+    <div id="msg" class="msg"></div>
+  </main>
+</div>
+
+<div id="picker" class="hide">
+  <div class="box">
+    <h3 style="margin:0 0 4px">Pilih ruangan untuk soal ini</h3>
+    <div class="stat" style="margin-bottom:8px">Ketuk gedung pada peta untuk memilih / membatalkan. Kosong = soal muncul di <b>semua ruangan</b>.</div>
+    <canvas id="pcanvas" width="520" height="700"></canvas>
+    <div id="psel" class="row"></div>
+    <div class="row"><button id="p-all" class="btn ghost">Semua ruangan</button><button id="p-ok" class="btn go right">Selesai</button></div>
+  </div>
+</div>
+
+<script type="module">
+import * as W from '/shared/world.js';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let token = null; try { token = sessionStorage.getItem('adm'); } catch (e) {}
+let Q = [], rooms = [], dirty = false;
+
+async function api(path, opt = {}) {
+  const r = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || '') } }, opt));
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || 'Gagal'); e.status = r.status; throw e; }
+  return j;
+}
+function say(t, ok) { const m = $('msg'); m.textContent = t; m.style.color = ok ? '#39e07a' : '#ff9aa5'; }
+
+$('btn-login').onclick = login;
+$('pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
+async function login() {
+  $('lmsg').textContent = '';
+  try {
+    const r = await fetch('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: $('pw').value }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Gagal masuk');
+    token = j.token; try { sessionStorage.setItem('adm', token); } catch (e) {}
+    $('defpw').classList.toggle('hide', !j.defaultPassword);
+    await load();
+  } catch (e) { $('lmsg').textContent = e.message; }
+}
+async function load() {
+  try {
+    const j = await api('/api/admin/questions');
+    Q = j.questions; rooms = j.rooms; dirty = false;
+    $('login').classList.add('hide'); $('app').classList.remove('hide');
+    render();
+  } catch (e) { if (e.status === 401) { token = null; $('login').classList.remove('hide'); $('app').classList.add('hide'); } else $('lmsg').textContent = e.message; }
+}
+
+function topics() { return [...new Set(Q.map((q) => q.topic))].sort(); }
+function render() {
+  const f = $('filter'), cur = f.value;
+  f.innerHTML = '<option value="">Semua topik</option>' + topics().map((t) => `<option ${t === cur ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  const counts = {}; Q.forEach((q) => { counts[q.topic] = (counts[q.topic] || 0) + 1; });
+  $('stat').textContent = Q.length + ' soal  (' + Object.entries(counts).map(([k, v]) => k + ': ' + v).join(', ') + ')';
+  const list = $('list'); list.innerHTML = '';
+  Q.forEach((q, i) => {
+    if (f.value && q.topic !== f.value) return;
+    const d = document.createElement('div'); d.className = 'q' + (q._d ? ' dirty' : '');
+    const chips = q.rooms.length ? q.rooms.map((r) => `<span class="chip">${r}</span>`).join('') : '<span class="chip all">Semua ruangan</span>';
+    d.innerHTML = `
+      <div class="qh"><b>#${i + 1}</b><input class="inp" data-k="topic" list="tl" value="${esc(q.topic)}" placeholder="Topik"><button class="btn red" data-act="del">Hapus</button></div>
+      <textarea data-k="q" placeholder="Tulis pertanyaan">${esc(q.q)}</textarea>
+      <div class="opts">${q.options.map((o, k) => `<div class="opt"><input type="radio" name="r${i}" data-k="ans" value="${k}" ${q.answer === k ? 'checked' : ''}><span>${'ABCD'[k]}</span><input class="inp" data-k="o${k}" value="${esc(o)}" placeholder="Pilihan ${'ABCD'[k]}"></div>`).join('')}</div>
+      <div class="stat">Tandai lingkaran hijau di sebelah <b>jawaban yang benar</b>.</div>
+      <div class="rooms"><b>Muncul di:</b> ${chips}<button class="btn ghost right" data-act="rooms">Pilih ruangan</button></div>`;
+    d.addEventListener('input', (e) => { const k = e.target.dataset.k; if (!k) return; const v = e.target.value;
+      if (k === 'topic') q.topic = v; else if (k === 'q') q.q = v; else if (k === 'ans') q.answer = +v; else if (k[0] === 'o') q.options[+k[1]] = v;
+      q._d = true; d.classList.add('dirty'); dirty = true; });
+    d.querySelector('[data-act=del]').onclick = () => { if (confirm('Hapus soal #' + (i + 1) + '?')) { Q.splice(i, 1); dirty = true; render(); } };
+    d.querySelector('[data-act=rooms]').onclick = () => openPicker(q);
+    list.appendChild(d);
+  });
+  if (!$('tl')) { const dl = document.createElement('datalist'); dl.id = 'tl'; document.body.appendChild(dl); }
+  $('tl').innerHTML = topics().map((t) => `<option value="${esc(t)}">`).join('');
+}
+$('filter').onchange = render;
+$('btn-add').onclick = () => {
+  Q.push({ id: 'n' + Date.now().toString(36), topic: $('filter').value || 'Umum', q: '', options: ['', '', '', ''], answer: 0, rooms: [], _d: true });
+  dirty = true; $('filter').value = ''; render(); window.scrollTo(0, document.body.scrollHeight);
+};
+$('btn-save').onclick = async () => {
+  const bad = Q.findIndex((q) => !q.q.trim() || q.options.some((o) => !o.trim()));
+  if (bad >= 0) return say(`Soal #${bad + 1} belum lengkap (pertanyaan dan 4 pilihan harus terisi).`, false);
+  try {
+    const clean = Q.map(({ _d, ...r }) => r);
+    const j = await api('/api/admin/questions', { method: 'PUT', body: JSON.stringify({ questions: clean }) });
+    Q = j.questions; dirty = false; render(); say('Tersimpan! ' + j.count + ' soal aktif.', true);
+  } catch (e) { say(e.message, false); if (e.status === 401) load(); }
+};
+$('btn-export').onclick = () => {
+  const blob = new Blob([JSON.stringify(Q.map(({ _d, ...r }) => r), null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cadangan-soal.json'; a.click();
+};
+$('btn-import').onclick = () => $('file').click();
+$('file').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const arr = JSON.parse(await f.text());
+    if (!Array.isArray(arr)) throw new Error('Format file salah');
+    Q = arr.map((x, i) => ({ id: x.id || 'i' + i, topic: String(x.topic || 'Umum'), q: String(x.q || ''), options: [0, 1, 2, 3].map((k) => String((x.options || [])[k] || '')), answer: Number.isInteger(x.answer) ? x.answer : 0, rooms: Array.isArray(x.rooms) ? x.rooms : [], _d: true }));
+    dirty = true; render(); say('File dimuat (' + Q.length + ' soal). Tekan "Simpan semua" agar berlaku.', true);
+  } catch (err) { say('Gagal membaca file: ' + err.message, false); }
+  e.target.value = '';
+};
+window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---------- pemilih ruangan (peta) ----------
+const pc = $('pcanvas'), cx = pc.getContext('2d');
+const S = Math.min(pc.width / W.WORLD_W, pc.height / W.WORLD_H);
+let pq = null, sel = new Set();
+const info = Object.fromEntries(W.BUILDINGS.map((b) => [b.id, b]));
+function drawPicker() {
+  cx.clearRect(0, 0, pc.width, pc.height);
+  cx.fillStyle = '#2f8fd8'; cx.fillRect(0, 0, pc.width, pc.height);
+  for (const a of W.AREAS) {
+    cx.beginPath(); a.poly.forEach(([x, y], i) => { const X = x * W.PX * S, Z = y * W.PX * S; if (i) cx.lineTo(X, Z); else cx.moveTo(X, Z); });
+    cx.closePath(); cx.fillStyle = a.color; cx.fill();
+  }
+  cx.fillStyle = '#ffd400'; for (const r of W.RAMPS) cx.fillRect(r.x0 * S, r.z0 * S, (r.x1 - r.x0) * S, (r.z1 - r.z0) * S);
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  for (const b of W.BUILDINGS) {
+    cx.save(); cx.translate(b.x * S, b.z * S); cx.rotate(Math.atan2(b.uz, b.ux));
+    const on = sel.has(b.id);
+    cx.fillStyle = on ? '#39e07a' : '#ffffff'; cx.strokeStyle = on ? '#065f2b' : '#333'; cx.lineWidth = on ? 3 : 1.5;
+    cx.fillRect(-b.hx * S, -b.hz * S, b.hx * 2 * S, b.hz * 2 * S); cx.strokeRect(-b.hx * S, -b.hz * S, b.hx * 2 * S, b.hz * 2 * S);
+    cx.restore();
+    cx.fillStyle = '#111'; cx.font = 'bold 15px sans-serif'; cx.fillText(b.id, b.x * S, b.z * S);
+    cx.fillStyle = '#b00'; cx.font = '11px sans-serif'; cx.fillText(b.doors.length + ' pintu', b.x * S, b.z * S + 14);
+  }
+}
+function pickerChips() {
+  $('psel').innerHTML = sel.size ? [...sel].sort().map((r) => `<span class="chip">${r}</span>`).join('') : '<span class="chip all">Semua ruangan</span>';
+}
+function openPicker(q) { pq = q; sel = new Set(q.rooms); $('picker').classList.remove('hide'); drawPicker(); pickerChips(); }
+function hit(px, pz) {
+  for (const b of W.BUILDINGS) {
+    const dx = px - b.x, dz = pz - b.z, lx = dx * b.ux + dz * b.uz, lz = -dx * b.uz + dz * b.ux;
+    if (Math.abs(lx) <= b.hx && Math.abs(lz) <= b.hz) return b.id;
+  }
+  return null;
+}
+pc.addEventListener('click', (e) => {
+  const r = pc.getBoundingClientRect();
+  const x = ((e.clientX - r.left) / r.width) * pc.width / S, z = ((e.clientY - r.top) / r.height) * pc.height / S;
+  const id = hit(x, z); if (!id) return;
+  if (sel.has(id)) sel.delete(id); else sel.add(id);
+  drawPicker(); pickerChips();
+});
+$('p-all').onclick = () => { sel.clear(); drawPicker(); pickerChips(); };
+$('p-ok').onclick = () => { pq.rooms = [...sel]; pq._d = true; dirty = true; $('picker').classList.add('hide'); render(); };
+
+if (token) load();
+</script>
+</body>
+</html>
